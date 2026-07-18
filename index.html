@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBS Tulangan — Bar Bending Schedule</title>
+<style>
+:root{
+  --cream:        #fff7d4;
+  --cream-panel:  #fffbe8;
+  --cream-deep:   #ffd95a;
+  --ink:          #4c3d3d;
+  --ink-soft:     #6b5858;
+  --line:         #c07f00;
+  --line-soft:    #ffd95a;
+  --steel:        #c07f00;
+  --steel-deep:   #8f5f00;
+  --steel-soft:   #ffe6a8;
+  --ok:           #4a6b4d;
+  --mono: 'JetBrains Mono','Courier New',monospace;
+  --sans: 'Inter','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.45;
+  min-height:100vh;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 20px 80px;}
+
+/* ---------- HEADER ---------- */
+header.app{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  border-bottom:3px solid var(--ink);
+  padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap;gap:12px;
+}
+header.app .title-block{display:flex;align-items:center;gap:14px;}
+.mark-badge{
+  width:52px;height:52px;border:2.5px solid var(--ink);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;font-size:13px;
+  background:var(--steel);color:var(--cream-panel);
+  transform:rotate(-2deg);
+  flex-shrink:0;
+}
+header.app h1{
+  font-size:22px;margin:0;letter-spacing:.5px;font-weight:800;
+  text-transform:uppercase;
+}
+header.app .sub{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);letter-spacing:.5px;margin-top:2px;}
+.header-meta{font-family:var(--mono);font-size:11px;color:var(--ink-soft);text-align:right;line-height:1.6;}
+.header-meta b{color:var(--steel-deep);}
+
+/* ---------- LAYOUT ---------- */
+.grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start;}
+@media(max-width:980px){.grid{grid-template-columns:1fr;}}
+
+.panel{
+  background:var(--cream-panel);
+  border:1.5px solid var(--ink);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:20px;
+  transition:border-color .15s, background .15s;
+}
+.panel:hover{
+  border-color:var(--steel);
+  background:var(--cream);
+}
+.panel h2{
+  font-size:12px;text-transform:uppercase;letter-spacing:1.2px;
+  font-weight:800;margin:0 0 14px;padding-bottom:8px;
+  border-bottom:1.5px solid var(--line);
+  display:flex;align-items:center;gap:8px;
+}
+.panel h2 .n{
+  font-family:var(--mono);background:var(--ink);color:var(--cream-panel);
+  width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:10.5px;
+}
+
+/* ---------- FORM ---------- */
+label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft);margin:12px 0 5px;}
+label:first-child{margin-top:0;}
+select,input[type=text],input[type=number]{
+  width:100%;padding:9px 10px;border:1.5px solid var(--ink);border-radius:10px;
+  background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:14px;
+  transition:background .15s,border-color .15s;
+}
+select:hover,input[type=text]:hover,input[type=number]:hover{
+  background:var(--cream-deep);border-color:var(--steel);
+}
+select{cursor:pointer;}
+input:focus,select:focus{outline:2px solid var(--steel);outline-offset:1px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.hint{font-size:10.5px;color:var(--ink-soft);margin-top:4px;font-family:var(--mono);}
+.dims-box{border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:10px;background:rgba(255,255,255,.25);}
+.dims-box .row2, .dims-box .row3{margin-top:0;}
+.dims-box label{margin-top:8px;}
+.dims-box label:first-child{margin-top:0;}
+
+.checkline{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;}
+.checkline input{width:auto;}
+
+button{
+  font-family:var(--sans);font-weight:700;font-size:13px;
+  text-transform:uppercase;letter-spacing:.5px;
+  border:1.5px solid var(--ink);background:var(--cream);color:var(--ink);
+  border-radius:10px;
+  padding:10px 14px;cursor:pointer;transition:all .12s;
+}
+button:hover{background:var(--ink);color:var(--cream-panel);}
+.btn-primary{background:var(--steel);color:#fff;border-color:var(--steel-deep);}
+.btn-primary:hover{background:var(--steel-deep);}
+.btn-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.btn-row button{flex:1;min-width:120px;}
+.btn-small{padding:5px 9px;font-size:11px;}
+
+/* ---------- TABLE ---------- */
+.table-scroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:auto;}
+thead th{
+  background:transparent;color:var(--ink-soft);
+  text-align:left;padding:9px 7px;font-size:10px;text-transform:uppercase;
+  letter-spacing:.3px;white-space:normal;line-height:1.25;
+  border-bottom:2px solid var(--ink);
+}
+tbody td{padding:8px 6px;border-bottom:1px dotted var(--line);font-family:var(--mono);white-space:normal;word-break:break-word;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:rgba(0,0,0,.03);}
+tbody td.tag{font-family:var(--sans);font-weight:700;}
+.badge{
+  display:inline-block;padding:2px 7px;font-size:10px;font-family:var(--sans);font-weight:700;
+  background:var(--cream-deep);border:1px solid var(--line);text-transform:uppercase;border-radius:6px;
+  transition:background .15s;
+}
+.badge:hover{background:var(--line);}
+.actions-cell{display:flex;gap:5px;}
+.total-weight{color:var(--steel-deep);font-weight:700;}
+.empty-row td{
+  font-family:var(--sans);text-align:center;color:var(--ink-soft);padding:30px;font-style:italic;
+}
+
+/* ---------- SUMMARY ---------- */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.summary-grid{grid-template-columns:1fr;}}
+.sum-list{list-style:none;margin:0;padding:0;}
+.sum-list li{
+  display:flex;justify-content:space-between;padding:7px 0;
+  border-bottom:1px dotted var(--line);font-family:var(--mono);font-size:12.5px;
+}
+.sum-list li b{font-family:var(--sans);}
+.grand-total{
+  margin-top:14px;padding:14px;background:var(--ink);color:var(--cream-panel);
+  display:flex;justify-content:space-between;align-items:center;border-radius:14px;
+}
+.grand-total .num{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--steel-soft);}
+.grand-total .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;}
+
+/* settings */
+.settings-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+@media(max-width:700px){.settings-grid{grid-template-columns:repeat(2,1fr);}}
+.settings-grid .s-item{background:rgba(0,0,0,.03);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;}
+.settings-grid .s-item label{margin:0 0 4px;font-size:9.5px;}
+.settings-grid .s-item input{text-align:center;padding:5px;font-size:12px;}
+
+footer{
+  text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);
+  margin-top:30px;padding-top:14px;border-top:1px solid var(--line);
+}
+::-webkit-scrollbar{height:7px;width:7px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--line-soft);border-radius:6px;}
+::-webkit-scrollbar-thumb:hover{background:var(--line);}
+
+@media print{
+  body{background:#fff;}
+  .no-print{display:none !important;}
+  .panel{border:1px solid #000;}
+  .grid{display:block;}
+  .panel{page-break-inside:avoid;break-inside:avoid;}
+  .page-section{page-break-inside:auto;break-inside:auto;}
+  table{page-break-inside:auto;}
+  thead{display:table-header-group;}
+  tfoot{display:table-footer-group;}
+  tr{page-break-inside:avoid;break-inside:avoid;page-break-after:auto;}
+  .table-scroll{overflow-x:visible;}
+  .page-section{page-break-before:always;break-before:page;}
+  .page-section:first-of-type{page-break-before:auto;break-before:auto;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="app">
+  <div class="title-block">
+    <div class="mark-badge">BBS</div>
+    <div>
+      <h1>Bar Bending Schedule</h1>
+      <div class="sub">Kalkulator Tulangan Beton — Sesuai Prinsip SNI 2847</div>
+    </div>
+  </div>
+  <div class="header-meta no-print">
+    Proyek: <b><span id="projName">-</span></b><br>
+    Tanggal cetak: <b id="printDate"></b>
+  </div>
+</header>
+
+<div class="grid">
+
+<!-- ================= LEFT: INPUT ================= -->
+<div>
+
+  <div class="panel no-print">
+    <h2><span class="n">1</span>Info Proyek</h2>
+    <label>Nama Proyek</label>
+    <input type="text" id="inpProject" placeholder="cth. Rumah Tinggal 2 Lantai — Jl. Merdeka">
+    <label>Harga Besi per Kg (Rp) — opsional</label>
+    <input type="number" id="inpPrice" placeholder="cth. 16500" min="0">
+  </div>
+
+  <div class="panel no-print">
+    <h2><span class="n">2</span>Input Tulangan</h2>
+
+    <label>Elemen Struktur</label>
+    <select id="selElemen"></select>
+
+    <label>Sub-jenis</label>
+    <select id="selSub"></select>
+
+    <label>Bentuk Tulangan</label>
+    <select id="selBentuk"></select>
+
+    <label>Nama / Mark Batang</label>
+    <input type="text" id="inpMark" placeholder="cth. B1-Tumpuan / K1-Sengkang">
+
+    <div class="row2">
+      <div>
+        <label>Diameter (mm)</label>
+        <input type="number" id="inpDiameter" value="10" min="1" step="0.5">
+      </div>
+      <div></div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label>Jumlah Batang / Elemen <span class="hint">(misal per 1 kolom)</span></label>
+        <input type="number" id="inpQtyPerElemen" value="1" min="1" step="1">
+      </div>
+      <div>
+        <label>Jumlah Elemen Serupa <span class="hint">(misal 8 kolom sama)</span></label>
+        <input type="number" id="inpJmlElemen" value="1" min="1" step="1">
+      </div>
+    </div>
+    <div class="hint" id="totalQtyPreview" style="margin-top:4px;">Total batang = 1 × 1 = <b>1</b></div>
+
+    <div class="dims-box" id="dimsBox"><!-- generated dynamically --></div>
+
+    <div class="checkline">
+      <input type="checkbox" id="chkLap">
+      <label style="margin:0;">Tambahkan panjang sambungan lewatan (lap splice)</label>
+    </div>
+    <div id="lapBox" style="display:none;">
+      <label>Panjang Lewatan (mm) <span class="hint">disarankan ≥ 40D</span></label>
+      <input type="number" id="inpLap" value="0" min="0">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btnAdd" style="flex:2;">+ Tambah ke BBS</button>
+      <button id="btnClearForm">Reset Form</button>
+    </div>
+  </div>
+
+  <div class="panel no-print">
+    <h2><span class="n">3</span>Pengaturan Rumus (SNI)</h2>
+    <div class="hint" style="margin-bottom:10px;">Berat = D²/162 kg/m. Faktor pengurangan tekukan (bend deduction) &amp; panjang kait dalam satuan × Diameter (D). Nilai default mengikuti praktik BBS standar lapangan — dapat disesuaikan bila spek proyek berbeda.</div>
+    <div class="settings-grid">
+      <div class="s-item"><label>Tekuk 45°</label><input type="number" id="set45" value="1" step="0.1"></div>
+      <div class="s-item"><label>Tekuk 90°</label><input type="number" id="set90" value="2" step="0.1"></div>
+      <div class="s-item"><label>Tekuk 135°</label><input type="number" id="set135" value="3" step="0.1"></div>
+      <div class="s-item"><label>Tekuk 180°</label><input type="number" id="set180" value="4" step="0.1"></div>
+      <div class="s-item"><label>Kait 135° (×D)</label><input type="number" id="setHook135" value="6" step="0.5"></div>
+      <div class="s-item"><label>Kait 180° (×D)</label><input type="number" id="setHook180" value="9" step="0.5"></div>
+      <div class="s-item"><label>Panjang Stok (m)</label><input type="number" id="setStockLen" value="12" step="0.5"></div>
+      <div class="s-item"><label>Waste (%)</label><input type="number" id="setWaste" value="3" step="0.5"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= RIGHT: OUTPUT ================= -->
+<div>
+
+  <div class="panel page-section">
+    <h2><span class="n">4</span>Tabel BBS <span style="margin-left:auto;font-weight:400;text-transform:none;letter-spacing:0;" class="hint" id="rowCountLbl"></span></h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th><th>Elemen</th><th>Mark</th><th>Bentuk</th><th>Ø(mm)</th>
+            <th>Panjang Potong(mm)</th><th>Btg/Elemen</th><th>Jml Elemen</th><th>Total Qty</th><th>Total Panjang(m)</th>
+            <th>Berat/Btg(kg)</th><th>Total Berat(kg)</th><th class="no-print">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tblBody">
+          <tr class="empty-row"><td colspan="13">Belum ada data. Tambahkan tulangan lewat form di kiri.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel page-section">
+    <h2><span class="n">5</span>Rekapitulasi</h2>
+    <div class="summary-grid">
+      <div>
+        <div class="hint" style="margin-bottom:6px;">PER ELEMEN STRUKTUR</div>
+        <ul class="sum-list" id="sumElemen"></ul>
+      </div>
+      <div>
+        <div class="hint" style="margin-bottom:6px;">PER DIAMETER BESI</div>
+        <ul class="sum-list" id="sumDiameter"></ul>
+      </div>
+    </div>
+    <div class="grand-total">
+      <div>
+        <div class="lbl">Total Berat Besi (termasuk waste)</div>
+        <div class="num" id="grandKg">0 kg</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="lbl">Estimasi Biaya</div>
+        <div class="num" id="grandCost">Rp 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel page-section">
+    <h2><span class="n">6</span>Kebutuhan Batang Stok (Fabrikasi 12m)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Ø (mm)</th><th>Total Panjang Perlu (m)</th><th>Panjang per Batang Stok</th>
+            <th>Jumlah Batang Dibutuhkan</th><th>Total Panjang Tersedia (m)</th><th>Sisa/Waste (m)</th><th>Berat (kg)</th>
+          </tr>
+        </thead>
+        <tbody id="tblStock">
+          <tr class="empty-row"><td colspan="7">Belum ada data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel no-print">
+    <h2><span class="n">7</span>Aksi</h2>
+    <div class="btn-row">
+      <button id="btnPrint">🖨 Cetak / Export PDF</button>
+      <button id="btnExportCSV">⭳ Export CSV</button>
+      <button id="btnSave">💾 Simpan</button>
+      <button id="btnClearAll">🗑 Hapus Semua Data</button>
+    </div>
+    <div class="hint" style="margin-top:10px;">Data tersimpan otomatis di penyimpanan lokal browser ini (localStorage). Klik "Simpan" untuk memastikan tersimpan sebelum menutup halaman.</div>
+  </div>
+
+</div>
+</div>
+
+<footer>BBS TULANGAN — dibuat untuk membantu estimasi & penjadwalan pembengkokan besi. Selalu verifikasi ulang dengan gambar kerja &amp; ketentuan SNI 2847 yang berlaku sebelum eksekusi lapangan.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ DATA MODEL: Elemen -> Sub -> Bentuk yang relevan ============ */
+const STRUCTURE = {
+  "Pondasi": {
+    subs: {
+      "Telapak (Footplat)": ["straight","lhook","ubend"],
+      "Menerus / Batu Kali (Sloof Pondasi)": ["straight","lhook","rect_stirrup"],
+      "Tapak Pedestal (Pile Cap)": ["straight","ubend","rect_stirrup"],
+      "Bore Pile / Tiang Bor": ["straight","spiral","circ_ring"]
+    }
+  },
+  "Kolom": {
+    subs: {
+      "Kolom Persegi": ["straight","rect_stirrup"],
+      "Kolom Bulat": ["straight","spiral","circ_ring"]
+    }
+  },
+  "Balok": {
+    subs: {
+      "Balok Induk": ["straight","ubend","rect_stirrup","l2bend"],
+      "Balok Anak": ["straight","ubend","rect_stirrup"],
+      "Sloof": ["straight","ubend","rect_stirrup"]
+    }
+  },
+  "Plat": {
+    subs: {
+      "Plat Lantai": ["straight","lhook"],
+      "Plat Atap": ["straight","lhook"],
+      "Plat Tangga": ["straight","lhook","l2bend"]
+    }
+  },
+  "Tangga": {
+    subs: {
+      "Anak Tangga": ["straight","lhook"],
+      "Bordes": ["straight","lhook","rect_stirrup"]
+    }
+  },
+  "Custom / Lainnya": {
+    subs: {
+      "Bebas": ["straight","lhook","l2bend","ubend","uhook","rect_stirrup","spiral","circ_ring","custom"]
+    }
+  }
+};
+
+const SHAPE_LABEL = {
+  straight:"Lurus (Straight)",
+  lhook:"Siku 1 Bengkokan (L-Hook)",
+  l2bend:"Siku 2 Bengkokan (Z / Tangga)",
+  ubend:"U-Bend (2 Kaki, Tanpa Kait)",
+  uhook:"U-Bend dengan Kait Ujung",
+  rect_stirrup:"Sengkang Persegi Tertutup",
+  spiral:"Spiral / Melingkar (Kolom Bulat)",
+  circ_ring:"Cincin Tertutup Bulat",
+  custom:"Custom (Segmen Bebas)"
+};
+
+/* dimension field definitions per shape: {key,label,default} */
+const SHAPE_DIMS = {
+  straight: [{k:"L",l:"Panjang L (mm)",v:1000}],
+  lhook: [{k:"A",l:"Sisi A (mm)",v:400},{k:"B",l:"Sisi B (mm)",v:300}],
+  l2bend: [{k:"A",l:"Sisi A (mm)",v:300},{k:"B",l:"Sisi B (mm)",v:1000},{k:"C",l:"Sisi C (mm)",v:300}],
+  ubend: [{k:"A",l:"Kaki A (mm)",v:400},{k:"B",l:"Dasar B (mm)",v:600},{k:"C",l:"Kaki C (mm)",v:400}],
+  uhook: [{k:"A",l:"Kaki A (mm)",v:400},{k:"B",l:"Dasar B (mm)",v:600},{k:"C",l:"Kaki C (mm)",v:400}],
+  rect_stirrup: [{k:"W",l:"Lebar (mm)",v:200},{k:"H",l:"Tinggi (mm)",v:400}],
+  spiral: [{k:"Dl",l:"Diameter Lilitan (mm)",v:350},{k:"Pjg",l:"Panjang Kolom (mm)",v:3000},{k:"Pitch",l:"Jarak Spasi / Pitch (mm)",v:100}],
+  circ_ring: [{k:"Dr",l:"Diameter Cincin (mm)",v:350}],
+  custom: [{k:"N",l:"Jumlah Segmen",v:3},{k:"SegLen",l:"Panjang tiap Segmen (mm, dipisah koma)",v:"300,600,300",type:"text"},{k:"Angle",l:"Sudut tiap tekukan (derajat, mis: 90)",v:90}]
+};
+
+let rows = [];
+let idCounter = 1;
+
+/* ============ SETTINGS ============ */
+function getSettings(){
+  return {
+    d45: parseFloat(document.getElementById('set45').value)||0,
+    d90: parseFloat(document.getElementById('set90').value)||0,
+    d135: parseFloat(document.getElementById('set135').value)||0,
+    d180: parseFloat(document.getElementById('set180').value)||0,
+    hook135: parseFloat(document.getElementById('setHook135').value)||0,
+    hook180: parseFloat(document.getElementById('setHook180').value)||0,
+    stockLen: parseFloat(document.getElementById('setStockLen').value)||12,
+    waste: parseFloat(document.getElementById('setWaste').value)||0
+  };
+}
+
+function weightPerM(D){ return (D*D)/162; }
+
+/* ============ CALCULATION ENGINE ============ */
+// returns cutting length in mm
+function calcCuttingLength(shape, dims, D, lap){
+  const s = getSettings();
+  let cl = 0;
+  switch(shape){
+    case "straight":
+      cl = dims.L;
+      break;
+    case "lhook":
+      cl = dims.A + dims.B - s.d90*D;
+      break;
+    case "l2bend":
+      cl = dims.A + dims.B + dims.C - 2*s.d90*D;
+      break;
+    case "ubend":
+      cl = dims.A + dims.B + dims.C - 2*s.d90*D;
+      break;
+    case "uhook":
+      cl = dims.A + dims.B + dims.C - 2*s.d90*D + 2*s.hook180*D;
+      break;
+    case "rect_stirrup":
+      // perimeter (centerline approx using outer W,H) - 3 corner deductions(90) - 1 more for overlap corner + 2 hook ends(135)
+      cl = 2*(dims.W + dims.H) - (4*s.d90*D) + 2*s.hook135*D;
+      break;
+    case "spiral": {
+      const nLilit = dims.Pjg / dims.Pitch;
+      cl = Math.PI * dims.Dl * nLilit;
+      break;
+    }
+    case "circ_ring":
+      cl = Math.PI * dims.Dr;
+      break;
+    case "custom": {
+      const lens = String(dims.SegLen).split(",").map(x=>parseFloat(x.trim())||0);
+      const n = lens.length;
+      const angle = dims.Angle;
+      let ded = s.d90;
+      if(angle==45) ded = s.d45;
+      else if(angle==135) ded = s.d135;
+      else if(angle==180) ded = s.d180;
+      const sum = lens.reduce((a,b)=>a+b,0);
+      cl = sum - (Math.max(n-1,0))*ded*D;
+      break;
+    }
+    default: cl = 0;
+  }
+  if(lap && lap>0) cl += lap;
+  return Math.max(cl,0);
+}
+
+
+/* ============ UI: populate selects ============ */
+const selElemen = document.getElementById('selElemen');
+const selSub = document.getElementById('selSub');
+const selBentuk = document.getElementById('selBentuk');
+
+function fillElemen(){
+  selElemen.innerHTML = Object.keys(STRUCTURE).map(k=>`<option>${k}</option>`).join("");
+  fillSub();
+}
+function fillSub(){
+  const elemen = selElemen.value;
+  const subs = Object.keys(STRUCTURE[elemen].subs);
+  selSub.innerHTML = subs.map(s=>`<option>${s}</option>`).join("");
+  fillBentuk();
+}
+function fillBentuk(){
+  const elemen = selElemen.value;
+  const sub = selSub.value;
+  const shapes = STRUCTURE[elemen].subs[sub];
+  selBentuk.innerHTML = shapes.map(s=>`<option value="${s}">${SHAPE_LABEL[s]}</option>`).join("");
+  fillDims();
+}
+function fillDims(){
+  const shape = selBentuk.value;
+  const defs = SHAPE_DIMS[shape];
+  const box = document.getElementById('dimsBox');
+  box.innerHTML = defs.map(d=>{
+    const type = d.type || "number";
+    return `<label>${d.l}</label><input type="${type}" data-dimkey="${d.k}" value="${d.v}" class="dimInput">`;
+  }).join("");
+}
+
+selElemen.addEventListener('change', fillSub);
+selSub.addEventListener('change', fillBentuk);
+selBentuk.addEventListener('change', fillDims);
+
+function updateQtyPreview(){
+  const perEl = parseInt(document.getElementById('inpQtyPerElemen').value)||1;
+  const jmlEl = parseInt(document.getElementById('inpJmlElemen').value)||1;
+  document.getElementById('totalQtyPreview').innerHTML = `Total batang = ${perEl} × ${jmlEl} = <b>${perEl*jmlEl}</b>`;
+}
+document.getElementById('inpQtyPerElemen').addEventListener('input', updateQtyPreview);
+document.getElementById('inpJmlElemen').addEventListener('input', updateQtyPreview);
+document.getElementById('chkLap').addEventListener('change', ()=>{
+  document.getElementById('lapBox').style.display = document.getElementById('chkLap').checked ? 'block' : 'none';
+});
+['set45','set90','set135','set180','setHook135','setHook180'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', recalcAll);
+});
+
+function readDims(){
+  const inputs = document.querySelectorAll('#dimsBox .dimInput');
+  const dims = {};
+  inputs.forEach(inp=>{
+    const k = inp.dataset.dimkey;
+    dims[k] = inp.type==="text" ? inp.value : (parseFloat(inp.value)||0);
+  });
+  return dims;
+}
+
+/* ============ ROW MANAGEMENT ============ */
+function addRow(){
+  const elemen = selElemen.value;
+  const sub = selSub.value;
+  const shape = selBentuk.value;
+  const mark = document.getElementById('inpMark').value.trim() || `MARK-${idCounter}`;
+  const D = parseFloat(document.getElementById('inpDiameter').value)||10;
+  const qtyPerElemen = parseInt(document.getElementById('inpQtyPerElemen').value)||1;
+  const jmlElemen = parseInt(document.getElementById('inpJmlElemen').value)||1;
+  const qty = qtyPerElemen*jmlElemen;
+  const dims = readDims();
+  const lapChecked = document.getElementById('chkLap').checked;
+  const lap = lapChecked ? (parseFloat(document.getElementById('inpLap').value)||0) : 0;
+
+  const cl = calcCuttingLength(shape,dims,D,lap);
+  const wpm = weightPerM(D);
+  const totalLenM = (cl/1000)*qty;
+  const weightPerBar = (cl/1000)*wpm;
+  const totalWeight = weightPerBar*qty;
+
+  rows.push({
+    id: idCounter++,
+    elemen, sub, shape, mark, D, qtyPerElemen, jmlElemen, qty, dims, lap,
+    cl, totalLenM, weightPerBar, totalWeight
+  });
+  renderTable();
+  persist();
+}
+
+function recalcAll(){
+  rows.forEach(r=>{
+    r.cl = calcCuttingLength(r.shape, r.dims, r.D, r.lap);
+    const wpm = weightPerM(r.D);
+    r.totalLenM = (r.cl/1000)*r.qty;
+    r.weightPerBar = (r.cl/1000)*wpm;
+    r.totalWeight = r.weightPerBar*r.qty;
+  });
+  renderTable();
+  persist();
+}
+
+function deleteRow(id){
+  rows = rows.filter(r=>r.id!==id);
+  renderTable();
+  persist();
+}
+function duplicateRow(id){
+  const r = rows.find(x=>x.id===id);
+  if(!r) return;
+  const copy = JSON.parse(JSON.stringify(r));
+  copy.id = idCounter++;
+  copy.mark = copy.mark + "-copy";
+  rows.push(copy);
+  renderTable();
+  persist();
+}
+
+function fmt(n,dec){ return n.toLocaleString('id-ID',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+
+function renderTable(){
+  const tbody = document.getElementById('tblBody');
+  document.getElementById('rowCountLbl').textContent = rows.length ? `(${rows.length} item)` : '';
+  if(rows.length===0){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="13">Belum ada data. Tambahkan tulangan lewat form di kiri.</td></tr>`;
+  } else {
+    tbody.innerHTML = rows.map((r,i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td class="tag"><span class="badge">${r.elemen}</span></td>
+        <td class="tag">${r.mark}</td>
+        <td>${SHAPE_LABEL[r.shape]}</td>
+        <td>D${r.D}</td>
+        <td>${fmt(r.cl,0)}</td>
+        <td>${r.qtyPerElemen}</td>
+        <td>${r.jmlElemen}</td>
+        <td>${r.qty}</td>
+        <td>${fmt(r.totalLenM,2)}</td>
+        <td>${fmt(r.weightPerBar,3)}</td>
+        <td class="total-weight">${fmt(r.totalWeight,2)}</td>
+        <td class="no-print actions-cell">
+          <button class="btn-small" onclick="BBS.dup(${r.id})">⧉</button>
+          <button class="btn-small" onclick="BBS.del(${r.id})">✕</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+  renderSummary();
+}
+
+function renderSummary(){
+  const settings = getSettings();
+  const price = parseFloat(document.getElementById('inpPrice').value)||0;
+
+  // per elemen
+  const byElemen = {};
+  rows.forEach(r=>{ byElemen[r.elemen] = (byElemen[r.elemen]||0) + r.totalWeight; });
+  document.getElementById('sumElemen').innerHTML = Object.keys(byElemen).length
+    ? Object.entries(byElemen).map(([k,v])=>`<li><span>${k}</span><b>${fmt(v,2)} kg</b></li>`).join("")
+    : `<li style="justify-content:center;color:var(--ink-soft);font-style:italic;">- belum ada -</li>`;
+
+  // per diameter
+  const byD = {};
+  rows.forEach(r=>{
+    if(!byD[r.D]) byD[r.D] = {len:0, kg:0};
+    byD[r.D].len += r.totalLenM;
+    byD[r.D].kg += r.totalWeight;
+  });
+  document.getElementById('sumDiameter').innerHTML = Object.keys(byD).length
+    ? Object.entries(byD).sort((a,b)=>a[0]-b[0]).map(([d,v])=>{
+        const stockNeeded = Math.ceil(v.len/settings.stockLen);
+        return `<li><span>D${d} — ${fmt(v.len,1)}m (${stockNeeded} btg @${settings.stockLen}m)</span><b>${fmt(v.kg,2)} kg</b></li>`;
+      }).join("")
+    : `<li style="justify-content:center;color:var(--ink-soft);font-style:italic;">- belum ada -</li>`;
+
+  // kebutuhan batang stok
+  const tblStock = document.getElementById('tblStock');
+  const dKeys = Object.keys(byD).sort((a,b)=>a-b);
+  if(dKeys.length===0){
+    tblStock.innerHTML = `<tr class="empty-row"><td colspan="7">Belum ada data.</td></tr>`;
+  } else {
+    tblStock.innerHTML = dKeys.map(d=>{
+      const v = byD[d];
+      const stockLen = settings.stockLen;
+      const nBatang = Math.ceil(v.len/stockLen);
+      const tersedia = nBatang*stockLen;
+      const sisa = tersedia - v.len;
+      return `<tr>
+        <td>D${d}</td>
+        <td>${fmt(v.len,2)}</td>
+        <td>${fmt(stockLen,1)} m</td>
+        <td style="font-weight:700;color:var(--steel-deep);">${nBatang} batang</td>
+        <td>${fmt(tersedia,2)}</td>
+        <td>${fmt(sisa,2)}</td>
+        <td>${fmt(v.kg,2)}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  const rawTotal = rows.reduce((a,r)=>a+r.totalWeight,0);
+  const grandTotal = rawTotal * (1 + settings.waste/100);
+  document.getElementById('grandKg').textContent = `${fmt(grandTotal,2)} kg (${fmt(grandTotal/1000,3)} ton)`;
+  document.getElementById('grandCost').textContent = price>0 ? `Rp ${fmt(grandTotal*price,0)}` : '—';
+}
+
+/* ============ PERSISTENCE ============ */
+function persist(){
+  const data = {
+    rows, idCounter,
+    project: document.getElementById('inpProject').value,
+    price: document.getElementById('inpPrice').value,
+    settings: getSettings()
+  };
+  try{ localStorage.setItem('bbs_tulangan_data', JSON.stringify(data)); }catch(e){}
+}
+function loadPersisted(){
+  try{
+    const raw = localStorage.getItem('bbs_tulangan_data');
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    rows = data.rows||[];
+    // migrasi data lama (sebelum ada field qtyPerElemen/jmlElemen)
+    rows.forEach(r=>{
+      if(r.qtyPerElemen===undefined || r.jmlElemen===undefined){
+        r.qtyPerElemen = r.qty || 1;
+        r.jmlElemen = 1;
+      }
+    });
+    idCounter = data.idCounter||1;
+    if(data.project) document.getElementById('inpProject').value = data.project;
+    if(data.price) document.getElementById('inpPrice').value = data.price;
+    if(data.settings){
+      document.getElementById('set45').value=data.settings.d45;
+      document.getElementById('set90').value=data.settings.d90;
+      document.getElementById('set135').value=data.settings.d135;
+      document.getElementById('set180').value=data.settings.d180;
+      document.getElementById('setHook135').value=data.settings.hook135;
+      document.getElementById('setHook180').value=data.settings.hook180;
+      document.getElementById('setStockLen').value=data.settings.stockLen;
+      document.getElementById('setWaste').value=data.settings.waste;
+    }
+    renderTable();
+  }catch(e){}
+}
+
+/* ============ EXPORT CSV ============ */
+function exportCSV(){
+  let csv = "No,Elemen,SubJenis,Mark,Bentuk,Diameter(mm),PanjangPotong(mm),BatangPerElemen,JumlahElemen,TotalQty,TotalPanjang(m),BeratPerBatang(kg),TotalBerat(kg)\n";
+  rows.forEach((r,i)=>{
+    csv += `${i+1},"${r.elemen}","${r.sub}","${r.mark}","${SHAPE_LABEL[r.shape]}",${r.D},${r.cl.toFixed(0)},${r.qtyPerElemen},${r.jmlElemen},${r.qty},${r.totalLenM.toFixed(2)},${r.weightPerBar.toFixed(3)},${r.totalWeight.toFixed(2)}\n`;
+  });
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'bbs_tulangan.csv';
+  link.click();
+}
+
+/* ============ WIRE UP BUTTONS ============ */
+document.getElementById('btnAdd').addEventListener('click', addRow);
+document.getElementById('btnClearForm').addEventListener('click', ()=>{
+  document.getElementById('inpMark').value='';
+  document.getElementById('inpQtyPerElemen').value=1;
+  document.getElementById('inpJmlElemen').value=1;
+  updateQtyPreview();
+  document.getElementById('inpDiameter').value=10;
+  document.getElementById('chkLap').checked=false;
+  document.getElementById('lapBox').style.display='none';
+  fillDims();
+});
+document.getElementById('btnPrint').addEventListener('click', ()=>window.print());
+document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+document.getElementById('btnSave').addEventListener('click', ()=>{ persist(); alert('Data tersimpan di browser ini.'); });
+document.getElementById('btnClearAll').addEventListener('click', ()=>{
+  if(confirm('Hapus semua data BBS yang sudah diinput?')){
+    rows = []; renderTable(); persist();
+  }
+});
+document.getElementById('inpProject').addEventListener('input', (e)=>{
+  document.getElementById('projName').textContent = e.target.value || '-';
+  persist();
+});
+document.getElementById('inpPrice').addEventListener('input', ()=>{ renderSummary(); persist(); });
+
+window.BBS = { del: deleteRow, dup: duplicateRow };
+
+/* ============ INIT ============ */
+document.getElementById('printDate').textContent = new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+fillElemen();
+loadPersisted();
+updateQtyPreview();
+document.getElementById('projName').textContent = document.getElementById('inpProject').value || '-';
+
+})();
+</script>
+</body>
+</html>
