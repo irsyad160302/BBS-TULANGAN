@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+​<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -192,6 +192,79 @@ footer{
   .table-scroll{overflow-x:visible;}
   .page-section{page-break-before:always;break-before:page;}
   .page-section:first-of-type{page-break-before:auto;break-before:auto;}
+}
+
+/* ============ RESPONSIVE MOBILE ============ */
+@media(max-width:640px){
+  .wrap{padding:14px 10px 60px;}
+
+  header.app{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:8px;
+  }
+  header.app .title-block{gap:10px;}
+  .mark-badge{width:42px;height:42px;font-size:11px;}
+  header.app h1{font-size:17px;}
+  header.app .sub{font-size:10px;}
+  .header-meta{text-align:left;font-size:10px;}
+
+  .panel{padding:13px;border-radius:12px;margin-bottom:14px;}
+  .panel h2{font-size:11px;}
+
+  .row2,.row3{grid-template-columns:1fr;}
+  .settings-grid{grid-template-columns:repeat(2,1fr) !important;}
+
+  select,input[type=text],input[type=number]{
+    padding:11px 10px;font-size:16px; /* 16px cegah auto-zoom iOS */
+  }
+
+  button{padding:12px 12px;font-size:12.5px;}
+  .btn-row button{min-width:100%;flex-basis:100%;}
+  .btn-row{flex-direction:column;}
+
+  .diagram-box{min-height:160px;}
+
+  /* Tabel jadi mode kartu */
+  .table-scroll{overflow-x:visible;}
+  table{min-width:0;}
+  thead{display:none;}
+  tbody tr{
+    display:block;
+    margin-bottom:12px;
+    padding:10px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  tbody tr:last-child{border-bottom:1px solid var(--line);}
+  tbody td{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:5px 2px;
+    border-bottom:none;
+    white-space:normal;
+    text-align:right;
+  }
+  tbody td::before{
+    content:attr(data-label);
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    color:var(--ink-soft);
+    text-align:left;
+    flex-shrink:0;
+  }
+  tbody td.actions-cell{justify-content:flex-end;}
+  tbody td.actions-cell::before{display:none;}
+  .empty-row td{display:block;text-align:center;}
+  .empty-row td::before{display:none;}
+
+  .summary-grid{grid-template-columns:1fr;}
+  .grand-total{flex-direction:column;align-items:flex-start;gap:10px;}
+  .grand-total .num{font-size:18px;}
 }
 </style>
 </head>
@@ -643,19 +716,19 @@ function renderTable(){
   } else {
     tbody.innerHTML = rows.map((r,i)=>`
       <tr>
-        <td>${i+1}</td>
-        <td class="tag"><span class="badge">${r.elemen}</span></td>
-        <td class="tag">${r.mark}</td>
-        <td>${SHAPE_LABEL[r.shape]}</td>
-        <td>D${r.D}</td>
-        <td>${fmt(r.cl,0)}</td>
-        <td>${r.qtyPerElemen}</td>
-        <td>${r.jmlElemen}</td>
-        <td>${r.qty}</td>
-        <td>${fmt(r.totalLenM,2)}</td>
-        <td>${fmt(r.weightPerBar,3)}</td>
-        <td class="total-weight">${fmt(r.totalWeight,2)}</td>
-        <td class="no-print actions-cell">
+        <td data-label="No">${i+1}</td>
+        <td class="tag" data-label="Elemen"><span class="badge">${r.elemen}</span></td>
+        <td class="tag" data-label="Mark">${r.mark}</td>
+        <td data-label="Bentuk">${SHAPE_LABEL[r.shape]}</td>
+        <td data-label="Ø (mm)">D${r.D}</td>
+        <td data-label="Panjang Potong (mm)">${fmt(r.cl,0)}</td>
+        <td data-label="Btg/Elemen">${r.qtyPerElemen}</td>
+        <td data-label="Jml Elemen">${r.jmlElemen}</td>
+        <td data-label="Total Qty">${r.qty}</td>
+        <td data-label="Total Panjang (m)">${fmt(r.totalLenM,2)}</td>
+        <td data-label="Berat/Btg (kg)">${fmt(r.weightPerBar,3)}</td>
+        <td class="total-weight" data-label="Total Berat (kg)">${fmt(r.totalWeight,2)}</td>
+        <td class="no-print actions-cell" data-label="Aksi">
           <button class="btn-small" onclick="BBS.dup(${r.id})">⧉</button>
           <button class="btn-small" onclick="BBS.del(${r.id})">✕</button>
         </td>
@@ -703,13 +776,13 @@ function renderSummary(){
       const tersedia = nBatang*stockLen;
       const sisa = tersedia - v.len;
       return `<tr>
-        <td>D${d}</td>
-        <td>${fmt(v.len,2)}</td>
-        <td>${fmt(stockLen,1)} m</td>
-        <td style="font-weight:700;color:var(--steel-deep);">${nBatang} batang</td>
-        <td>${fmt(tersedia,2)}</td>
-        <td>${fmt(sisa,2)}</td>
-        <td>${fmt(v.kg,2)}</td>
+        <td data-label="Ø (mm)">D${d}</td>
+        <td data-label="Total Panjang Perlu (m)">${fmt(v.len,2)}</td>
+        <td data-label="Panjang per Batang Stok">${fmt(stockLen,1)} m</td>
+        <td data-label="Jumlah Batang Dibutuhkan" style="font-weight:700;color:var(--steel-deep);">${nBatang} batang</td>
+        <td data-label="Total Panjang Tersedia (m)">${fmt(tersedia,2)}</td>
+        <td data-label="Sisa/Waste (m)">${fmt(sisa,2)}</td>
+        <td data-label="Berat (kg)">${fmt(v.kg,2)}</td>
       </tr>`;
     }).join("");
   }
